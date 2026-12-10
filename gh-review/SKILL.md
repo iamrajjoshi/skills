@@ -23,17 +23,17 @@ Follow changed behavior from inputs through state and side effects to outputs. I
 
 - **Correctness:** boundary values, null/omitted values, state transitions, async ordering, error propagation, cancellation, retries, and behavior promised by the change.
 - **Security and data integrity:** authorization at the right boundary, tenant isolation, input/output validation, sensitive data exposure, atomic updates, idempotency, and migration compatibility.
-- **Design and integration:** existing abstractions and ownership, public API compatibility, configuration drift, generated artifacts, dependency direction, and whether the new complexity is justified by current requirements.
+- **Design and integration:** existing abstractions and ownership, public API compatibility, configuration drift, generated artifacts, dependency direction, and whether the new complexity is justified by current requirements. When shared behavior changes, compare validation, defaults, and outputs across supported entry points. Match generated contracts or help text to what the implementation accepts and returns.
 - **Runtime behavior:** query count, payload sizes, bounded memory/concurrency, pagination, cache invalidation, and races. Explain a plausible workload and impact before treating performance as a defect.
 - **UI behavior when applicable:** loading/error/empty states, stale or duplicated state, field-clearing semantics, keyboard/accessibility behavior, and consistency with the project's components and interaction patterns.
 - **Test quality:** meaningful coverage of the changed behavior and likely regressions, realistic boundaries and fixtures, and assertions that can catch the suspected failure.
-- **Operations when applicable:** rollout and rollback, feature flags, background work, useful failure diagnostics, and ownership conventions actually required by this project.
+- **Operations when applicable:** rollout and rollback, feature flags, background work, useful failure diagnostics, and ownership conventions actually required by this project. For components that deploy independently, walk the supported rollout and rollback sequences. Check intermediate combinations of code, persisted data, and flag state.
 
 Confirm suspicious code in its callers and contracts. Do not flag a generic pattern, a different style choice, or hypothetical scale as a bug. Preserve justified checks, abstractions, batching/sequencing, and compatibility paths.
 
 ## Verification
 
-Use existing tests and targeted reproductions when they can confirm a finding. Prefer non-mutating checks; do not run autofix commands as part of a review. When a check necessarily generates files, inspect and report the resulting changes without discarding user work. Broaden validation only when the change or evidence calls for it. State what passed, failed, was not run, or was blocked.
+Use existing tests and targeted reproductions when they can confirm a finding. Prefer non-mutating checks; do not run autofix commands as part of a review. When a check necessarily generates files, inspect and report the resulting changes without discarding user work. Broaden validation only when the change or evidence calls for it. State what passed, failed, was not run, or was blocked. Check that automated findings and test results apply to the revision under review. Reproduce stale findings if they could change the conclusion, or state the gap.
 
 ## Personal pre-PR pass
 
@@ -45,7 +45,7 @@ For Raj's own changes or a pre-PR readiness check, apply the relevant lenses bel
 4. **Shortcuts around invariants.** Investigate authorization bypasses, tenant scope, type suppressions, broad exception handlers, and fallback success paths. Check validation at external boundaries, including model-generated output. A type assertion, local import, or defensive check is a cue to investigate, not automatically a defect.
 5. **Names and placement.** Can a caller tell what a helper owns and which side effects it has? Keep domain-specific behavior in its owning module and follow the project's naming and UI conventions. Avoid cosmetic renaming unrelated to comprehension or correctness.
 6. **Scale and concurrency.** For collection processing, check bounded memory, pagination, query count, idempotency, and races. Prefer existing batch operations when appropriate; avoid turning sequential work into unbounded concurrency by default.
-7. **Proof of behavior.** Do tests exercise the changed logic and likely failure case rather than mocks or implementation structure? For bug fixes, look for a useful regression case. Reuse fixtures and test helpers when they improve coverage. Do not require a new test merely because a file was touched.
+7. **Proof of behavior.** Do tests exercise the changed logic and likely failure case rather than mocks or implementation structure? For bug fixes, look for a useful regression case. Reuse fixtures and test helpers when they improve coverage. Do not require a new test merely because a file was touched. Use the normal entry point to verify the resulting output or side effect. For changed batching or retry behavior, use distinguishable items and a representative partial failure when applicable.
 
 Reuse the scope, context, and verification already gathered. Deduplicate overlapping findings and produce one report; do not repeat the general review or rerun still-applicable checks.
 
